@@ -30,4 +30,11 @@ public class StatCollection : ScriptableObject
             stats.Remove(stat);
         }
     }
+    public void Add(StatCollection other)
+    {
+        foreach (Stat stat in other.Stats)
+        {
+            AddStat(stat);
+        }
+    }
 }

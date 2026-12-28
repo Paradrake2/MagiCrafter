@@ -3,7 +3,8 @@ using UnityEngine;
 public enum EquipmentType
 {
     Helmet,
-    Armor,
+    Chestplate,
+    Leggings,
     Gloves,
     Boots,
     Weapon
