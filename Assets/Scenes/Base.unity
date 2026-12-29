@@ -672,6 +672,63 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d546c3aa9394b1941b8264499dfcde59, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EquipmentManager
+--- !u!1 &1899224947
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1899224949}
+  - component: {fileID: 1899224948}
+  m_Layer: 0
+  m_Name: StatDatabase
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1899224948
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1899224947}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2ccde9ebc88ba4b40a091126e24e5296, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StatDatabase
+  healthStat: {fileID: 11400000, guid: c7b73e8cf4af4454a80d8bf44dd72aee, type: 2}
+  defenseStat: {fileID: 11400000, guid: db20440dc8c3f27419c8a6bc3f610e0a, type: 2}
+  damageStat: {fileID: 11400000, guid: 65340cb10cbbe5a418f64ffe01433be6, type: 2}
+  manaStat: {fileID: 11400000, guid: 063be62e78a35e645bbd31bb44fe87b2, type: 2}
+  moveSpeedStat: {fileID: 11400000, guid: ec99aac281cf74947ad58e5eb6264dc7, type: 2}
+  attackSpeedStat: {fileID: 11400000, guid: 147988ef9227edd4f85aae40675bf795, type: 2}
+  xpGainStat: {fileID: 11400000, guid: 48029bad3206e7844a1692cb9cede424, type: 2}
+  goldMultiplierStat: {fileID: 11400000, guid: 49b6ad1fe02867042bfde38a673c1a22, type: 2}
+  criticalChanceStat: {fileID: 11400000, guid: f0a0ba72598b6dc45abcb2662ac0ee5b, type: 2}
+  criticalDamageStat: {fileID: 11400000, guid: e962482d9fe21134b82b2344415493c3, type: 2}
+  lifestealStat: {fileID: 11400000, guid: f579453f1039bc34084288d0fb9f9d92, type: 2}
+  healthRegenStat: {fileID: 11400000, guid: e4041e708a6fbe141bad0d81e9d5ac6f, type: 2}
+  manaRegenStat: {fileID: 11400000, guid: fac063ac328b5f246a8496af2baa76e1, type: 2}
+--- !u!4 &1899224949
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1899224947}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -1.89724, y: 0.1581, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -681,3 +738,4 @@ SceneRoots:
   - {fileID: 1099555986}
   - {fileID: 903327627}
   - {fileID: 1415714180}
+  - {fileID: 1899224949}

@@ -37,4 +37,25 @@ public class StatCollection : ScriptableObject
             AddStat(stat);
         }
     }
+    public void SetStat(string name, float value)
+    {
+        Stat existingStat = GetStatByName(name);
+        if (existingStat != null)
+        {
+            existingStat.SetStatValue(value);
+        }
+        else
+        {
+            stats.Add(new Stat(name, value));
+        }
+    }
+    public float GetStat(string name)
+    {
+        Stat stat = GetStatByName(name);
+        return stat != null ? stat.StatValue : 0f;
+    }
+    public Stat GetStat(Stat stat)
+    {
+        return stats.Find(s => s.StatName == stat.StatName);
+    }
 }
