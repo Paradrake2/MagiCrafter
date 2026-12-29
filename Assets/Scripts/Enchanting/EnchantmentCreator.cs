@@ -219,8 +219,8 @@ public static class EnchantmentCreator
                 {
                     val += CalculateModifiedValue(adj, adj.AdjacentComponents);
                 }
-                statComponent.stat.SetStatValue(val);
-                stats.AddStat(statComponent.stat);
+                if (statComponent.stat != null)
+                    stats.SetStat(statComponent.stat.StatName, stats.GetStat(statComponent.stat.StatName) + val);
             }
         }
         return stats; // return an empty StatCollection if no stat components are found

@@ -130,6 +130,7 @@ GameObject:
   - component: {fileID: 1168473612}
   - component: {fileID: 1168473611}
   - component: {fileID: 1168473610}
+  - component: {fileID: 1168473613}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -211,6 +212,27 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1168473613
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1168473609}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 687c402b9c7944dcafd8a06913fff12a, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  roomData: {fileID: 11400000, guid: aa14cf9ded944300b558cc0c496b6c46, type: 2}
+  defaultEnvironment: {fileID: 11400000, guid: 2cd52354f6a193a4096059c7d48716f3, type: 2}
+  playerAnimator: {fileID: 9100000, guid: 4ad6846244dea014ba5fe5756724b294, type: 2}
+  enemyAnimator: {fileID: 22100000, guid: d0a4f32431b5bc64087779fa7932780c, type: 2}
+  playerSprite: {fileID: 1848645260731344120, guid: f026c5a658fcc6440b888e64ec7c91c3, type: 3}
+  enemySprite: {fileID: 7446186087880272030, guid: 6827dbd5f201052469ddd3054b25be14, type: 3}
+  startingWeapon: {fileID: 0}
+  startingArmor: []
+  seed: 12345
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

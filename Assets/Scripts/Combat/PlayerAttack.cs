@@ -1,44 +1,21 @@
 using UnityEngine;
 
+[RequireComponent(typeof(Player))]
 public class PlayerAttack : MonoBehaviour
 {
-    public Weapon EquippedWeapon { get; private set; }
-    
-    
-    public void Attack()
-    {
-        if (EquippedWeapon == null)
-            return;
+    public Weapon EquippedWeapon => GetComponent<Player>().EquipmentManager.EquippedWeapon;
+    public void EquipWeapon(Weapon weapon) => GetComponent<Player>().EquipmentManager.EquipWeapon(weapon);
 
-        // Implement attack logic based on EquippedWeapon.Type
-        switch (EquippedWeapon.Type)
-        {
-            case WeaponType.Melee:
-                MeleeAttack();
-                break;
-            case WeaponType.Ranged:
-                RangedAttack();
-                break;
-            case WeaponType.Magic:
-                MagicAttack();
-                break;
-        }
-    }
-    
-    public void EquipWeapon(Weapon weapon)
+    // All weapon types use the same auto-attack until their distinct behaviors are designed.
+    public float Attack(Enemy target)
     {
-        EquippedWeapon = weapon;
-    }
-    private void MeleeAttack()
-    {
-        // Implement melee attack logic here
-    }
-    private void RangedAttack()
-    {
-        // Implement ranged attack logic here
-    }
-    private void MagicAttack()
-    {
-        // Implement magic attack logic here
+        if (target == null || target.IsDead) return 0;
+        var player = GetComponent<Player>();
+        float damage = DamageCalculator.CalculateDamage(player.GetStat("Damage"), target.GetStat("Defense"), player.AttackElement, target.Affinity);
+        if (Random.value < Mathf.Clamp01(player.GetStat("Critical Chance")))
+            damage *= Mathf.Max(1, player.GetStat("Critical Damage"));
+        target.TakeDamage(damage);
+        player.Heal(damage * Mathf.Max(0, player.GetStat("Lifesteal")));
+        return damage;
     }
 }

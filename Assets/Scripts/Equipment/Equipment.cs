@@ -17,7 +17,7 @@ public class Equipment : ScriptableObject
     [SerializeField] private StatCollection statCollection;
     [SerializeField] private Enchantment enchantment;
 
-    public EquipmentType EquipmentType => equipmentType;
+    public EquipmentType EquipmentType => this is Weapon ? EquipmentType.Weapon : equipmentType;
     public StatCollection StatCollection => statCollection;
     public Enchantment Enchantment => enchantment;
     public void SetEnchantment(Enchantment ench)

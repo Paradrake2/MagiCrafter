@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d7a2a34a79c452089c0220727f8ac5e, type: 3}
+  m_Name: CaveRoom
+  m_EditorClassIdentifier:
+  roomEnv: {fileID: 11400000, guid: 2cd52354f6a193a4096059c7d48716f3, type: 2}
+  iterations: 30
+  walkLength: 100
+  startRandomlyEachIteration: 1
+  emptyWeight: 20
+  enemyWeight: 1
+  maxEnemies: 12
+  safeSpawnDistance: 3
+  potentialEnemies:
+  - {fileID: 11400000, guid: 92794eef4f1d4eb19124eaef4c15e830, type: 2}

@@ -11,10 +11,11 @@ public enum WeaponType
 [CreateAssetMenu(fileName = "Weapon", menuName = "Scriptable Objects/Weapon")]
 public class Weapon : Equipment
 {
-    public WeaponType Type { get; private set; }
+    [SerializeField] private WeaponType weaponType;
+    public WeaponType Type => weaponType;
     public Weapon(WeaponType type, StatCollection collection, Enchantment ench = null) : base(EquipmentType.Weapon, collection, ench)
     {
-        Type = type;
+        weaponType = type;
     }
     public void Attack(WeaponType type, Weapon weapon, Player player, Enemy target)
     {

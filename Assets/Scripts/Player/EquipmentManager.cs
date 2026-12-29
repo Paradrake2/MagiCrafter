@@ -107,23 +107,28 @@ public class EquipmentManager : MonoBehaviour
         }
     }
 
+
+    private Equipment[] AllEquipment() => new Equipment[] { EquippedWeapon, Helmet, Chestplate, Leggings, Gloves, Boots };
+    public float GetStat(string name)
+    {
+        float result = 0;
+        foreach (var equipment in AllEquipment())
+        {
+            if (equipment == null) continue;
+            result += equipment.StatCollection?.GetStat(name) ?? 0;
+            result += equipment.Enchantment?.StatCollection?.GetStat(name) ?? 0;
+        }
+        return result;
+    }
     public StatCollection GetTotalStats()
     {
-        StatCollection totalStats = new StatCollection();
-        if (EquippedWeapon != null)
-            totalStats.Add(EquippedWeapon.StatCollection);
-        if (Helmet != null)
-            totalStats.Add(Helmet.StatCollection);
-        if (Chestplate != null)
-            totalStats.Add(Chestplate.StatCollection);
-        if (Leggings != null)
-            totalStats.Add(Leggings.StatCollection);
-        if (Gloves != null)
-            totalStats.Add(Gloves.StatCollection);
-        if (Boots != null)
-            totalStats.Add(Boots.StatCollection);
-        return totalStats;
+        var total = ScriptableObject.CreateInstance<StatCollection>();
+        foreach (var equipment in AllEquipment())
+        {
+            if (equipment == null) continue;
+            total.Add(equipment.StatCollection);
+            total.Add(equipment.Enchantment?.StatCollection);
+        }
+        return total;
     }
-    
-
 }

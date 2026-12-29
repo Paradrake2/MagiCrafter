@@ -26,6 +26,11 @@ public class Stat : ScriptableObject
     {
         statValue += value;
     }
+    public void Initialize(string name, float value)
+    {
+        statName = name;
+        statValue = value;
+    }
     public Stat(string name, float value)
     {
         statName = name;
