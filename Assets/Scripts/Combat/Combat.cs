@@ -9,14 +9,13 @@ public class DamageInstance
     public StatCollection defenderStats = new StatCollection();
 }
 
-
-public static class Combat
+public static class DamageCalculator
 {
     public static Stat damage = StatDatabase.Instance.Damage;
     public static Stat defense = StatDatabase.Instance.Defense;
     public static float CalculateDamage(DamageInstance damageInstance)
     {
-        float damage = damageInstance.attackerStats.GetStat(Combat.damage).StatValue;
+        float damage = damageInstance.attackerStats.GetStat(DamageCalculator.damage).StatValue;
         // Apply elemental modifiers if applicable
         if (damageInstance.attackerElement != ElementType.None && damageInstance.defenderElement != ElementType.None)
         {
@@ -65,7 +64,7 @@ public static class Combat
         {
             damage *= 1.5f;
         }
-        damage -= damageInstance.defenderStats.GetStat(Combat.defense).StatValue;
+        damage -= damageInstance.defenderStats.GetStat(DamageCalculator.defense).StatValue;
         if (damage < 0) damage = 0;
         return damage;
     }
@@ -74,5 +73,13 @@ public static class Combat
         float damage = CalculateDamage(damageInstance);
         damage *= critMultiplier;
         return damage;
+    }
+}
+public class Combat : MonoBehaviour
+{
+    public void StartCombat()
+    {
+        // Implementation for starting combat goes here
+        // move into position, 
     }
 }

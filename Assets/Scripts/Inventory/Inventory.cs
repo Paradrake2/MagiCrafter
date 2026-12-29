@@ -63,10 +63,4 @@ public class Inventory : MonoBehaviour
     {
         return GetItemAmount(item) > 0;
     }
-
-    void Start()
-    {
-        
-    }
-
 }
