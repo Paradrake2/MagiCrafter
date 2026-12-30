@@ -146,33 +146,21 @@ public sealed class EnchantmentCreatorTester : EditorWindow
         // Stable order so noncommutative modifier effects are reproducible.
         var components = grid.OrderBy(p => p.Key.y).ThenBy(p => p.Key.x)
             .Select(p => p.Value).ToList();
-        var beforeStats = new Dictionary<StatComponent, float>();
-        var sourceStats = new Dictionary<StatComponent, Stat>();
-        var testStats = new List<Stat>();
         Enchantment result = null;
         var report = new StringBuilder();
         try
         {
-            // Keep the selected assets on the grid, but give the generator one
-            // independent copy per component because it mutates input stats.
+            // Definitions are shared; generated numeric values belong to the result.
             foreach (var c in components.OfType<StatComponent>())
             {
                 if (c.stat == null)
                     throw new InvalidOperationException($"Select a Stat from {StatsFolder} for the component at ({c.X}, {c.Y}).");
-                var copy = Instantiate(c.stat);
-                copy.hideFlags = HideFlags.HideAndDontSave;
-                copy.name = c.stat.name;
-                testStats.Add(copy);
-                sourceStats.Add(c, c.stat);
-                c.stat = copy;
             }
 
             // Simulate freshly placed components, not a previous test's graph.
             foreach (var component in components)
             {
                 component.AdjacentComponents.Clear();
-                if (component is StatComponent statComponent && !ReferenceEquals(statComponent.stat, null))
-                    beforeStats[statComponent] = statComponent.stat.StatValue;
             }
 
             bool success = EnchantmentCreator.GenerateFromComponents(components, out result);
@@ -193,18 +181,13 @@ public sealed class EnchantmentCreatorTester : EditorWindow
                     DumpObject(report, result, 0, new List<object>());
                 }
 
-                report.AppendLine("\nInput stat changes (not necessarily included in the result):");
-                foreach (var component in components.OfType<StatComponent>())
+                report.AppendLine("\nGenerated stat values:");
+                if (result != null && result.StatCollection != null)
                 {
-                    if (ReferenceEquals(component.stat, null))
+                    foreach (var entry in result.StatCollection.Stats)
                     {
-                        report.AppendLine($"  ({component.X}, {component.Y}): null stat");
-                        continue;
+                        report.AppendLine($"  {entry.StatName}: {entry.Value:0.###}");
                     }
-                    string before = beforeStats.TryGetValue(component, out float value) ? value.ToString("0.###") : "?";
-                    report.AppendLine($"  ({component.X}, {component.Y}) {component.stat.GetType().Name}: {before} -> {component.stat.StatValue:0.###}");
-                    report.Append("    Stat details: ");
-                    DumpObject(report, component.stat, 2, new List<object>());
                 }
                 report.AppendLine("\nConnections calculated by generator:");
                 foreach (var c in components)
@@ -223,26 +206,18 @@ public sealed class EnchantmentCreatorTester : EditorWindow
         }
         finally
         {
-            // Restore the original asset references even if generation throws.
-            foreach (var entry in sourceStats)
-                entry.Key.stat = entry.Value;
             foreach (var component in components)
                 component.AdjacentComponents?.Clear();
 
-            if (result != null)
-            {
-                // The shown generator creates a fresh StatCollection.
-                // Do not destroy project assets or objects owned by the tester.
-                foreach (FieldInfo field in InstanceFields(result.GetType()))
-                    if (field.GetValue(result) is StatCollection collection && collection != null &&
-                        !EditorUtility.IsPersistent(collection) &&
-                        !temporaryObjects.Contains(collection))
-                        DestroyImmediate(collection);
-                if (!EditorUtility.IsPersistent(result))
-                    DestroyImmediate(result);
-            }
-            foreach (var stat in testStats)
-                if (stat != null) DestroyImmediate(stat);
+            //if (result != null)
+           // {
+                // Changed due to stat collection no longer being a ScriptableObject. No need to check for persistence.
+            //    foreach (FieldInfo field in InstanceFields(result.GetType()))
+             //       if (field.GetValue(result) is StatCollection collection && collection != null &&
+             //           !temporaryObjects.Contains(collection))
+             //           DestroyImmediate(collection);
+            //    DestroyImmediate(result);
+            //}
         }
     }
 
@@ -387,9 +362,8 @@ public sealed class EnchantmentCreatorTester : EditorWindow
         if (component.stat != null)
         {
             EditorGUILayout.LabelField("Stat name", component.stat.StatName);
-            EditorGUILayout.LabelField("Base value", component.stat.StatValue.ToString("0.###"));
             EditorGUILayout.LabelField("Asset", AssetDatabase.GetAssetPath(component.stat), EditorStyles.wordWrappedMiniLabel);
-            EditorGUILayout.HelpBox("Tests use a temporary copy of this stat. The source asset stays unchanged.", MessageType.Info);
+            EditorGUILayout.HelpBox("The selected asset defines the stat. Generated values are stored in the enchantment's collection.", MessageType.Info);
         }
     }
 

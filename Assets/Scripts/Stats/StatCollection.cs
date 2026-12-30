@@ -1,61 +1,117 @@
 using UnityEngine;
+using System;
 using System.Collections.Generic;
-[CreateAssetMenu(fileName = "StatCollection", menuName = "Stats/StatCollection")]
-public class StatCollection : ScriptableObject
-{
-    [SerializeField] private List<Stat> stats = new List<Stat>();
 
-    public List<Stat> Stats => stats;
-    public Stat GetStatByName(string name)
+[Serializable]
+public class StatCollection
+{
+    [SerializeField] private List<StatValue> stats = new List<StatValue>();
+
+    public IReadOnlyList<StatValue> Stats => stats;
+
+    public StatValue GetStatByName(string name)
     {
-        return stats.Find(stat => stat.StatName == name);
+        return stats.Find(entry => entry != null && entry.Stat != null && entry.StatName == name);
     }
-    public void AddStat(Stat stat)
+
+    public void AddStat(StatValue statValue)
     {
-        // Different instances can represent the same stat, so match by name.
-        Stat existingStat = GetStatByName(stat.StatName);
-        if (existingStat != null)
+        if (statValue == null)
         {
-            existingStat.AddToStatValue(stat.StatValue);
+            throw new ArgumentNullException(nameof(statValue));
         }
-        else
-        {
-            stats.Add(stat);
-        }
+        AddStat(statValue.Stat, statValue.Value);
     }
+
+    public void AddStat(Stat stat, float value)
+    {
+        IncreaseStat(stat, value);
+    }
+
     public void RemoveStat(Stat stat)
     {
-        if (stats.Contains(stat))
-        {
-            stats.Remove(stat);
-        }
+        stats.RemoveAll(entry => entry != null && entry.Stat == stat);
     }
+
     public void Add(StatCollection other)
     {
-        foreach (Stat stat in other.Stats)
+        if (other == null)
         {
-            AddStat(stat);
+            return;
+        }
+        // Snapshot entries so adding a collection to itself is also safe.
+        foreach (StatValue entry in other.GetAllStats())
+        {
+            AddStat(entry);
         }
     }
-    public void SetStat(string name, float value)
+
+    public void SetStat(Stat stat, float value)
     {
-        Stat existingStat = GetStatByName(name);
-        if (existingStat != null)
+        if (stat == null)
         {
-            existingStat.SetStatValue(value);
+            throw new ArgumentNullException(nameof(stat));
+        }
+
+        int index = stats.FindIndex(entry => entry != null && entry.Stat == stat);
+        // Replace the entry rather than exposing a mutable value to callers.
+        StatValue entryValue = new StatValue(stat, value);
+        if (index >= 0)
+        {
+            stats[index] = entryValue;
         }
         else
         {
-            stats.Add(new Stat(name, value));
+            stats.Add(entryValue);
         }
     }
+
     public float GetStat(string name)
     {
-        Stat stat = GetStatByName(name);
-        return stat != null ? stat.StatValue : 0f;
+        StatValue entry = GetStatByName(name);
+        return entry != null ? entry.Value : 0f;
     }
-    public Stat GetStat(Stat stat)
+
+    public float GetStat(Stat stat)
     {
-        return stats.Find(s => s.StatName == stat.StatName);
+        if (stat == null)
+        {
+            return 0f;
+        }
+        StatValue entry = stats.Find(value => value != null && value.Stat == stat);
+        return entry != null ? entry.Value : 0f;
+    }
+
+    public List<StatValue> GetAllStats()
+    {
+        var copy = new List<StatValue>(stats.Count);
+        foreach (StatValue entry in stats)
+        {
+            // An unassigned Inspector entry does not contribute to totals.
+            if (entry != null && entry.Stat != null)
+            {
+                copy.Add(new StatValue(entry.Stat, entry.Value));
+            }
+        }
+        return copy;
+    }
+
+    public void CopyFrom(StatCollection other)
+    {
+        if (other == this)
+        {
+            return;
+        }
+
+        stats.Clear();
+        if (other != null)
+        {
+            stats.AddRange(other.GetAllStats());
+        }
+    }
+
+    public void IncreaseStat(Stat stat, float value)
+    {
+        SetStat(stat, GetStat(stat) + value);
     }
 }

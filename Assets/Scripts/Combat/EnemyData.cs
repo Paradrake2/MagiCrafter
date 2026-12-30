@@ -4,14 +4,26 @@ using UnityEngine;
 public class EnemyData : ScriptableObject
 {
     public StatCollection baseStats;
-    public StatCollection floorMultiplier; // Multiplier applied to enemy stats based on the floor level
+    public float attackSpeed;
+    public float floorMultiplier;
+    public ElementType Element;
+    private void OnEnable()
+    {
+        // Unity objects must be created after construction/deserialization.
+        if (baseStats == null)
+        {
+            baseStats = new StatCollection();
+        }
+    }
+
     // rewards for defeating the enemy, implemented later
     public StatCollection GetFloorStats(int floor)
     {
         StatCollection floorStats = new StatCollection();
-        foreach (var stat in baseStats.Stats)
+        foreach (var stat in baseStats.GetAllStats())
         {
-            floorStats.SetStat(stat.StatName, stat.StatValue * floorMultiplier.GetStat(stat.StatName) * floor);
+            floorStats.SetStat(stat.Stat, stat.Value * floorMultiplier * floor);
+            Debug.Log("Floor stat for " + stat.Stat + ": " + floorStats.GetStat(stat.Stat));
         }
         return floorStats;
     }

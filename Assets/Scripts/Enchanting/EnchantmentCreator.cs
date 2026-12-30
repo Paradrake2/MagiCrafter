@@ -207,7 +207,7 @@ public static class EnchantmentCreator
     }
     private static StatCollection DetermineStatCollection(List<EnchantmentComponent> components)
     {
-        StatCollection stats = ScriptableObject.CreateInstance<StatCollection>();
+        StatCollection stats = new StatCollection();
         // Logic to determine the stat collection based on components goes here
         foreach (var component in components)
         {
@@ -219,8 +219,7 @@ public static class EnchantmentCreator
                 {
                     val += CalculateModifiedValue(adj, adj.AdjacentComponents);
                 }
-                statComponent.stat.SetStatValue(val);
-                stats.AddStat(statComponent.stat);
+                stats.AddStat(statComponent.stat, val);
             }
         }
         return stats; // return an empty StatCollection if no stat components are found

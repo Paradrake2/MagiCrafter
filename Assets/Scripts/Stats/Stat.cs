@@ -1,5 +1,7 @@
+using System;
 using UnityEngine;
 
+[Serializable]
 public enum ElementType
 {
     Fire,
@@ -9,26 +11,27 @@ public enum ElementType
     Dark,
     None
 }
-
 [CreateAssetMenu(fileName = "Stat", menuName = "Stats/Stat")]
 public class Stat : ScriptableObject
 {
     [SerializeField] private string statName;
-    [SerializeField] private float statValue;
 
     public string StatName => statName;
-    public float StatValue => statValue;
-    public void SetStatValue(float value)
+}
+
+[Serializable]
+public class StatValue
+{
+    [SerializeField] private Stat stat;
+    [SerializeField] private float value;
+
+    public Stat Stat => stat;
+    public string StatName => stat != null ? stat.StatName : string.Empty;
+    public float Value => value;
+
+    public StatValue(Stat stat, float value)
     {
-        statValue = value;
-    }
-    public void AddToStatValue(float value)
-    {
-        statValue += value;
-    }
-    public Stat(string name, float value)
-    {
-        statName = name;
-        statValue = value;
+        this.stat = stat;
+        this.value = value;
     }
 }

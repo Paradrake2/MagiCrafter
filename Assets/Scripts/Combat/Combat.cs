@@ -1,21 +1,51 @@
 using UnityEngine;
 using System;
+using System.Collections.Generic;
+using System.Collections;
+using System.Linq;
 
 public class DamageInstance
 {
+    public DamageInstance(ElementType attackerElement, ElementType defenderElement, StatCollection attackerStats, StatCollection defenderStats)
+    {
+        this.attackerElement = attackerElement;
+        this.defenderElement = defenderElement;
+        this.attackerStats = attackerStats;
+        this.defenderStats = defenderStats;
+    }
     public ElementType attackerElement;
     public ElementType defenderElement;
-    public StatCollection attackerStats = new StatCollection();
-    public StatCollection defenderStats = new StatCollection();
+    public StatCollection attackerStats;
+    public StatCollection defenderStats;
 }
-
+public static class DetermineTargetElement
+{
+    public static ElementType GetTargetElement(ElementType attackerElement)
+    {
+        switch (attackerElement)
+        {
+            case ElementType.Fire:
+                return ElementType.Wind;
+            case ElementType.Water:
+                return ElementType.Fire;
+            case ElementType.Wind:
+                return ElementType.Water;
+            case ElementType.Light:
+                return ElementType.Dark;
+            case ElementType.Dark:
+                return ElementType.Light;
+            default:
+                return ElementType.None;
+        }
+    }
+}
 public static class DamageCalculator
 {
     public static Stat damage = StatDatabase.Instance.Damage;
     public static Stat defense = StatDatabase.Instance.Defense;
     public static float CalculateDamage(DamageInstance damageInstance)
     {
-        float damage = damageInstance.attackerStats.GetStat(DamageCalculator.damage).StatValue;
+        float damage = damageInstance.attackerStats.GetStat(DamageCalculator.damage);
         // Apply elemental modifiers if applicable
         if (damageInstance.attackerElement != ElementType.None && damageInstance.defenderElement != ElementType.None)
         {
@@ -64,8 +94,8 @@ public static class DamageCalculator
         {
             damage *= 1.5f;
         }
-        damage -= damageInstance.defenderStats.GetStat(DamageCalculator.defense).StatValue;
-        if (damage < 0) damage = 0;
+        damage -= damageInstance.defenderStats.GetStat(StatDatabase.Instance.Defense);
+        if (damage < 1) damage = 1; // minimum of 1 damage
         return damage;
     }
     public static float CalculateDamageWithCrit(DamageInstance damageInstance, float critMultiplier)
@@ -77,9 +107,80 @@ public static class DamageCalculator
 }
 public class Combat : MonoBehaviour
 {
-    public void StartCombat()
+    public static Combat Instance { get; private set; }
+    private void Awake()
     {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+        Instance = this;
+    }
+    private List<Enemy> currentEnemies = new List<Enemy>();
+    [SerializeField] private Player player;
+    private EnemyEncounter currentEnemyEncounter;
+    private void ResetEnemies()
+    {
+        currentEnemies.Clear();
+    }
+    public void StartCombat(Enemy[] enemies, EnemyEncounter enemyEncounter)
+    {
+        Debug.Log("Starting combat with " + enemies.Length + " enemies.");
+        ResetEnemies();
         // Implementation for starting combat goes here
-        // move into position, 
+        // determine enemy 
+        currentEnemies = enemies.ToList();
+        currentEnemyEncounter = enemyEncounter;
+        Debug.Log("Enemies set for combat: " + currentEnemies.Count);
+        StartCoroutine(StartCombatCoroutine(enemies, enemyEncounter));
+    }
+    public IEnumerator StartCombatCoroutine(Enemy[] enemies, EnemyEncounter enemyEncounter)
+    {
+        Debug.Log("Starting combat with " + enemies.Length + " enemies.");
+            Debug.Log("Combat loop iteration.");
+            // enemies and player attack at intervals based on attack speed stat
+            // Start player attack coroutine
+            StartCoroutine(PlayerAttackCoroutine(player.GetAttackInterval()));
+            // Start enemy attack coroutines
+            foreach (var enemy in currentEnemies)
+            {
+                StartCoroutine(EnemyAttackCoroutine(enemy, enemy.GetAttackInterval()));
+            }
+
+        
+
+        Debug.Log("Combat ended. All enemies defeated or player " + (player.IsAlive() ? "alive" : "defeated") + ".");
+        yield return null;
+    }
+    private IEnumerator PlayerAttackCoroutine(float attackInterval)
+    {
+        while (true)
+        {
+            // Implementation for player attack goes here
+            // if no more enemies, break out of the loop
+            if (currentEnemies.Count == 0)
+                break;
+            player.Attack(currentEnemies[UnityEngine.Random.Range(0, currentEnemies.Count)]); // Attack random enemy from the list
+            yield return new WaitForSeconds(attackInterval);
+        }
+    }
+    private IEnumerator EnemyAttackCoroutine(Enemy enemy, float attackInterval)
+    {
+        while (true)
+        {
+            if (currentEnemies.Count == 0)
+                break;
+            enemy.Attack(player);
+            yield return new WaitForSeconds(attackInterval);
+        }
+    }
+    public void EnemyDefeated(Enemy enemy)
+    {
+        currentEnemies = currentEnemies.Where(e => e != enemy).ToList();
+        if (currentEnemies.Count == 0 && currentEnemyEncounter != null)
+        {
+            currentEnemyEncounter.AllEnemiesDefeated(currentEnemies);
+        }
     }
 }
