@@ -1,5 +1,6 @@
 using UnityEngine;
 
+[System.Serializable]
 public class Enemy
 {
     public bool IsDefeated => currentHealthStat <= 0;
@@ -21,7 +22,10 @@ public class Enemy
         currentHealthStat = floorStats.GetStat("Health");
         Debug.Log("Enemy initialized with health: " + currentHealthStat);
     }
-
+    public bool IsAlive()
+    {
+        return currentHealthStat > 0;
+    }
     public void TakeDamage(float damage)
     {
         currentHealthStat -= damage;

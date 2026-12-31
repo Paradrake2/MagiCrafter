@@ -107,6 +107,7 @@ public static class DamageCalculator
 }
 public class Combat : MonoBehaviour
 {
+    public event Action<EncounterOutcome> OnEncounterFinished;
     public static Combat Instance { get; private set; }
     private void Awake()
     {
@@ -117,9 +118,13 @@ public class Combat : MonoBehaviour
         }
         Instance = this;
     }
-    private List<Enemy> currentEnemies = new List<Enemy>();
+    [SerializeField] private List<Enemy> currentEnemies = new List<Enemy>();
     [SerializeField] private Player player;
-    private EnemyEncounter currentEnemyEncounter;
+    [SerializeField] private EnemyEncounter currentEnemyEncounter;
+    public void SetCurrentEnemyEncounter(EnemyEncounter enemyEncounter)
+    {
+        currentEnemyEncounter = enemyEncounter;
+    }
     private void ResetEnemies()
     {
         currentEnemies.Clear();
@@ -138,29 +143,32 @@ public class Combat : MonoBehaviour
     public IEnumerator StartCombatCoroutine(Enemy[] enemies, EnemyEncounter enemyEncounter)
     {
         Debug.Log("Starting combat with " + enemies.Length + " enemies.");
-            Debug.Log("Combat loop iteration.");
-            // enemies and player attack at intervals based on attack speed stat
-            // Start player attack coroutine
-            StartCoroutine(PlayerAttackCoroutine(player.GetAttackInterval()));
-            // Start enemy attack coroutines
-            foreach (var enemy in currentEnemies)
-            {
-                StartCoroutine(EnemyAttackCoroutine(enemy, enemy.GetAttackInterval()));
-            }
-
-        
-
-        Debug.Log("Combat ended. All enemies defeated or player " + (player.IsAlive() ? "alive" : "defeated") + ".");
+        Debug.Log("Combat loop iteration.");
+        // enemies and player attack at intervals based on attack speed stat
+        // Start player attack coroutine
+        StartCoroutine(PlayerAttackCoroutine(player.GetAttackInterval()));
+        // Start enemy attack coroutines
+        foreach (var enemy in currentEnemies)
+        {
+            StartCoroutine(EnemyAttackCoroutine(enemy, enemy.GetAttackInterval()));
+        }
         yield return null;
     }
     private IEnumerator PlayerAttackCoroutine(float attackInterval)
     {
         while (true)
         {
+            if (!player.IsAlive())
+            {
+                EndCombat();
+                yield break;
+            }
             // Implementation for player attack goes here
             // if no more enemies, break out of the loop
             if (currentEnemies.Count == 0)
-                break;
+            {
+                yield break;
+            }
             player.Attack(currentEnemies[UnityEngine.Random.Range(0, currentEnemies.Count)]); // Attack random enemy from the list
             yield return new WaitForSeconds(attackInterval);
         }
@@ -169,9 +177,15 @@ public class Combat : MonoBehaviour
     {
         while (true)
         {
-            if (currentEnemies.Count == 0)
-                break;
+            if (!enemy.IsAlive())
+            {
+                yield break;
+            }
             enemy.Attack(player);
+            if (!player.IsAlive())
+            {
+                yield break;
+            }
             yield return new WaitForSeconds(attackInterval);
         }
     }
@@ -180,7 +194,34 @@ public class Combat : MonoBehaviour
         currentEnemies = currentEnemies.Where(e => e != enemy).ToList();
         if (currentEnemies.Count == 0 && currentEnemyEncounter != null)
         {
-            currentEnemyEncounter.AllEnemiesDefeated(currentEnemies);
+            EndCombat();
         }
+    }
+    public void EndCombat()
+    {
+        StopCoroutine(PlayerAttackCoroutine(player.GetAttackInterval()));
+        foreach (var enemy in currentEnemies)
+        {
+            StopCoroutine(EnemyAttackCoroutine(enemy, enemy.GetAttackInterval()));
+        }
+        currentEnemyEncounter.FinishEncounter(DetermineEncounterOutcome());
+    }
+    public EncounterOutcome DetermineEncounterOutcome()
+    {
+        EncounterOutcome outcome;
+        if (currentEnemies == null || currentEnemies.Count == 0)
+        {
+            outcome = EncounterOutcome.Success;
+        }
+        else if (!player.IsAlive())
+        {
+            outcome = EncounterOutcome.Failure;
+        }
+        else
+        {
+            outcome = EncounterOutcome.Neutral;
+        }
+        OnEncounterFinished?.Invoke(outcome);
+        return outcome;
     }
 }

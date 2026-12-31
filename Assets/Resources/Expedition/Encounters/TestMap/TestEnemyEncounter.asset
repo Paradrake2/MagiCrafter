@@ -16,5 +16,5 @@ MonoBehaviour:
   enemies:
   - enemy: {fileID: 11400000, guid: 1fb89368ac6c35542a2b13ae93c74cd4, type: 2}
     weight: 1
-  maxEncounterSize: 5
   minEncounterSize: 5
+  maxEncounterSize: 5

@@ -13,8 +13,9 @@ public class EnemyWeight
 public class EnemyEncounter : Encounter
 {
     public List<EnemyWeight> enemies;
-    public int maxEncounterSize;
     public int minEncounterSize;
+    public int maxEncounterSize;
+    private Enemy[] currentEnemies;
     private Enemy[] GetEnemiesForEncounter(int encounterSize, int floor)
     {
         Enemy[] encounterEnemies = new Enemy[encounterSize];
@@ -42,19 +43,18 @@ public class EnemyEncounter : Encounter
     public override void RunEncounter(Map map, int stage, int floor)
     {
         Debug.Log("Running Enemy Encounter on Floor: " + floor + ", Stage: " + stage + ", Map: " + map.name);
-        Enemy[] encounterEnemies = GetEnemiesForEncounter(UnityEngine.Random.Range(minEncounterSize, maxEncounterSize + 1), floor); // Example encounter size
+        currentEnemies = GetEnemiesForEncounter(UnityEngine.Random.Range(minEncounterSize, maxEncounterSize + 1), floor); // Example encounter size
         // start combat
-        Combat.Instance.StartCombat(encounterEnemies, this);
+        Combat.Instance.StartCombat(currentEnemies, this);
     }
-    public bool AllEnemiesDefeated(List<Enemy> enemies)
+    public override void FinishEncounter(EncounterOutcome outcome)
     {
-        foreach (var enemy in enemies)
+        Debug.Log("Enemy Encounter finished with outcome: " + outcome);
+        // give rewards
+        if (outcome == EncounterOutcome.Success)
         {
-            if (!enemy.IsDefeated)
-            {
-                return false;
-            }
+            // Example reward logic
+            Debug.Log("Player receives rewards for defeating enemies.");
         }
-        return true;
     }
 }
