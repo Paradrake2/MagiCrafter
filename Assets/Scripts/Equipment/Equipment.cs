@@ -10,16 +10,18 @@ public enum EquipmentType
     Weapon
 }
 
+[System.Serializable]
 [CreateAssetMenu(fileName = "Equipment", menuName = "Equipment/Equipment")]
 public class Equipment : ScriptableObject
 {
-    [SerializeField] private EquipmentType equipmentType;
-    [SerializeField] private StatCollection statCollection;
-    [SerializeField] private Enchantment enchantment;
-
+    [SerializeField] protected EquipmentType equipmentType;
+    [SerializeField] protected StatCollection statCollection;
+    [SerializeField] protected Enchantment enchantment;
+    [SerializeField] protected ElementType element;
     public EquipmentType EquipmentType => equipmentType;
     public StatCollection StatCollection => statCollection;
     public Enchantment Enchantment => enchantment;
+    public ElementType Element => element;
     public void SetEnchantment(Enchantment ench)
     {
         enchantment = ench;
@@ -32,10 +34,11 @@ public class Equipment : ScriptableObject
     {
         equipmentType = type;
     }
-    public Equipment(EquipmentType type, StatCollection collection, Enchantment ench = null)
+    public Equipment(EquipmentType type, StatCollection collection, Enchantment ench = null, ElementType elementType = ElementType.None)
     {
         equipmentType = type;
         statCollection = collection;
         enchantment = ench;
+        element = elementType;
     }
 }

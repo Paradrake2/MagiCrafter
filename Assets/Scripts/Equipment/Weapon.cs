@@ -1,5 +1,10 @@
 using UnityEngine;
 
+// weapon type determines combat style and attack behavior
+// melee weapons are all around average, no weaknesses or strengths
+// ranged is high damage but lower defense
+// magic is stronger with elemental matchups but weaker otherwise
+[System.Serializable]
 public enum WeaponType
 {
     Melee,
@@ -8,42 +13,25 @@ public enum WeaponType
 }
 
 
-[CreateAssetMenu(fileName = "Weapon", menuName = "Scriptable Objects/Weapon")]
+[CreateAssetMenu(fileName = "Weapon", menuName = "Equipment/Weapon")]
 public class Weapon : Equipment
 {
-    public WeaponType Type { get; private set; }
+    public WeaponType Type;
+    [SerializeField] private float dmgMultiplier;
     public Weapon(WeaponType type, StatCollection collection, Enchantment ench = null) : base(EquipmentType.Weapon, collection, ench)
     {
         Type = type;
+        dmgMultiplier = DetermineMultiplier(type);
+
     }
-    public void Attack(WeaponType type, Weapon weapon, Player player, Enemy target)
+    private float DetermineMultiplier(WeaponType type)
     {
-        // Implement attack logic based on weapon type
-        switch (type)
+        float multiplier = dmgMultiplier;
+        if (type == WeaponType.Magic)
         {
-            case WeaponType.Melee:
-                PerformMeleeAttack(player, target);
-                break;
-            case WeaponType.Ranged:
-                PerformRangedAttack(player, target);
-                break;
-            case WeaponType.Magic:
-                PerformMagicAttack(player, target);
-                break;
+            multiplier *= 1.5f;
         }
+        return multiplier;
     }
-    private void PerformMeleeAttack(Player player, Enemy target)
-    {
-        // Implement melee attack logic
-    }
-
-    private void PerformRangedAttack(Player player, Enemy target)
-    {
-        // Implement ranged attack logic
-    }
-
-    private void PerformMagicAttack(Player player, Enemy target)
-    {
-        // Implement magic attack logic
-    }
+    public float DmgMultiplier => dmgMultiplier;
 }

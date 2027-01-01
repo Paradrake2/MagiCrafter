@@ -41,7 +41,7 @@ public class Enemy
     {
         DamageInstance damageInstance = new DamageInstance(
             enemyData.Element,
-            DetermineTargetElement.GetTargetElement(enemyData.Element),
+            player.GetPlayerElement(), 
             floorStats,
             player.Stats
         );

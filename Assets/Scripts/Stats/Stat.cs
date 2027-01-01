@@ -4,12 +4,12 @@ using UnityEngine;
 [Serializable]
 public enum ElementType
 {
+    None,
     Fire,
     Water,
     Wind,
     Light,
-    Dark,
-    None
+    Dark
 }
 [CreateAssetMenu(fileName = "Stat", menuName = "Stats/Stat")]
 public class Stat : ScriptableObject

@@ -1,66 +1,80 @@
+using System.Collections.Generic;
 using UnityEngine;
 
-public class EquipmentManager : MonoBehaviour
+public static class EquipmentManager
 {
-    public Weapon EquippedWeapon { get; private set; }
-    public Equipment Helmet { get; private set; }
-    public Equipment Chestplate { get; private set; }
-    public Equipment Leggings { get; private set; }
-    public Equipment Gloves { get; private set; }
-    public Equipment Boots { get; private set; }
+    public static event System.Action OnEquipmentChanged;
+    public static Weapon EquippedWeapon;
+    public static Equipment Helmet;
+    public static Equipment Chestplate;
+    public static Equipment Leggings;
+    public static Equipment Gloves;
+    public static Equipment Boots;
     #region Equip Methods
-    public void EquipWeapon(Weapon weapon)
+    public static void EquipWeapon(Weapon weapon)
     {
         EquippedWeapon = weapon;
+        OnEquipmentChanged?.Invoke();
     }
-    public void EquipHelmet(Equipment helmet)
+    public static void EquipHelmet(Equipment helmet)
     {
         Helmet = helmet;
+        OnEquipmentChanged?.Invoke();
     }
-    public void EquipChestplate(Equipment chestplate)
+    public static void EquipChestplate(Equipment chestplate)
     {
         Chestplate = chestplate;
+        OnEquipmentChanged?.Invoke();
     }
-    public void EquipLeggings(Equipment leggings)
+    public static void EquipLeggings(Equipment leggings)
     {
         Leggings = leggings;
+        OnEquipmentChanged?.Invoke();
     }
-    public void EquipGloves(Equipment gloves)
+    public static void EquipGloves(Equipment gloves)
     {
         Gloves = gloves;
+        OnEquipmentChanged?.Invoke();
     }
-    public void EquipBoots(Equipment boots)
+    public static void EquipBoots(Equipment boots)
     {
         Boots = boots;
+        OnEquipmentChanged?.Invoke();
     }
-    public void UnequipGloves()
+    public static void UnequipGloves()
     {
         Gloves = null;
+        OnEquipmentChanged?.Invoke();
     }
-    public void UnequipBoots()
+    public static void UnequipBoots()
     {
         Boots = null;
+        OnEquipmentChanged?.Invoke();
     }
     
-    public void UnequipWeapon()
+    public static void UnequipWeapon()
     {
         EquippedWeapon = null;
+        OnEquipmentChanged?.Invoke();
     }
-    public void UnequipHelmet()
+    public static void UnequipHelmet()
     {
         Helmet = null;
+        OnEquipmentChanged?.Invoke();
     }
-    public void UnequipChestplate()
+    public static void UnequipChestplate()
     {
         Chestplate = null;
+        OnEquipmentChanged?.Invoke();
     }
-    public void UnequipLeggings()
+    public static void UnequipLeggings()
     {
         Leggings = null;
+        OnEquipmentChanged?.Invoke();
     }
     #endregion
     #region Unequip Methods
-    public void UnequipAll()
+    public static void UnequipAll()
     {
         UnequipWeapon();
         UnequipHelmet();
@@ -71,7 +85,7 @@ public class EquipmentManager : MonoBehaviour
     }
     #endregion
     #region Equip All Method
-    public void EquipAll(Weapon weapon, Equipment helmet, Equipment chestplate, Equipment leggings, Equipment gloves, Equipment boots)
+    public static void EquipAll(Weapon weapon, Equipment helmet, Equipment chestplate, Equipment leggings, Equipment gloves, Equipment boots)
     {
         EquipWeapon(weapon);
         EquipHelmet(helmet);
@@ -81,8 +95,7 @@ public class EquipmentManager : MonoBehaviour
         EquipBoots(boots);
     }
     #endregion
-    
-    public void Equip(Equipment equipment)
+    public static void Equip(Equipment equipment)
     {
         switch (equipment.EquipmentType)
         {
@@ -107,7 +120,7 @@ public class EquipmentManager : MonoBehaviour
         }
     }
 
-    public StatCollection GetTotalStats()
+    public static StatCollection GetTotalStats()
     {
         StatCollection totalStats = new StatCollection();
         if (EquippedWeapon != null)
@@ -125,5 +138,31 @@ public class EquipmentManager : MonoBehaviour
         return totalStats;
     }
     
-
+    public static ElementType GetPlayerElement()
+    {
+        // default to none, add up elements from all equipped items, whichever element appears most frequently will be the player's element.
+        ElementType playerElement = ElementType.None;
+        Dictionary<ElementType, int> elementCount = new Dictionary<ElementType, int>();
+        Equipment[] allEquipment = { EquippedWeapon, Helmet, Chestplate, Leggings, Gloves, Boots };
+        foreach (var equip in allEquipment)
+        {
+            if (equip != null && equip.Element != ElementType.None)
+            {
+                if (!elementCount.ContainsKey(equip.Element))
+                    elementCount[equip.Element] = 0;
+                elementCount[equip.Element]++;
+            }
+        }
+        int maxCount = 0;
+        foreach (var kvp in elementCount)
+        {
+            if (kvp.Value > maxCount)
+            {
+                maxCount = kvp.Value;
+                playerElement = kvp.Key;
+            }
+        }
+        Debug.Log("Player Element: " + playerElement);
+        return playerElement;
+    }
 }

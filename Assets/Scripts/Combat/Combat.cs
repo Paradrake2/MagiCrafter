@@ -43,7 +43,8 @@ public static class DamageCalculator
 {
     public static Stat damage = StatDatabase.Instance.Damage;
     public static Stat defense = StatDatabase.Instance.Defense;
-    public static float CalculateDamage(DamageInstance damageInstance)
+    // in this method, multiplier is mainly to adjust elemental damage modifiers
+    public static float CalculateDamage(DamageInstance damageInstance, float multiplier = 1f)
     {
         float damage = damageInstance.attackerStats.GetStat(DamageCalculator.damage);
         // Apply elemental modifiers if applicable
@@ -52,47 +53,61 @@ public static class DamageCalculator
             // Fire deals half damage to Water
             if (damageInstance.attackerElement == ElementType.Fire && damageInstance.defenderElement == ElementType.Water)
             {
-                damage *= 0.5f;
+                damage *= 0.5f / multiplier;
             }
             // Water deals double damage to Fire
             if (damageInstance.attackerElement == ElementType.Water && damageInstance.defenderElement == ElementType.Fire)
             {
-                damage *= 2f;
+                damage *= 2f * multiplier;
             }
             // Fire deals double damage to Wind
             if (damageInstance.attackerElement == ElementType.Fire && damageInstance.defenderElement == ElementType.Wind)
             {
-                damage *= 2f;
+                damage *= 2f * multiplier;
             }
             // Wind deals half damage to Fire
             if (damageInstance.attackerElement == ElementType.Wind && damageInstance.defenderElement == ElementType.Fire)
             {
-                damage *= 0.5f;
+                damage *= 0.5f / multiplier;
             }
             // Wind deals double damage to Water
             if (damageInstance.attackerElement == ElementType.Wind && damageInstance.defenderElement == ElementType.Water)
             {
-                damage *= 2f;
+                damage *= 2f * multiplier;
             }
             // Water deals half damage to Wind
             if (damageInstance.attackerElement == ElementType.Water && damageInstance.defenderElement == ElementType.Wind)
             {
-                damage *= 0.5f;
+                damage *= 0.5f / multiplier;
             }
             // Light deals double damage to Dark
             if (damageInstance.attackerElement == ElementType.Light && damageInstance.defenderElement == ElementType.Dark)
             {
-                damage *= 2f;
+                damage *= 2f * multiplier;
             }
             // Dark deals double damage to Light
             if (damageInstance.attackerElement == ElementType.Dark && damageInstance.defenderElement == ElementType.Light)
             {
-                damage *= 2f;
+                damage *= 2f * multiplier;
+            }
+            // for both light and dark elements, if defender has fire, wind, or water element, 1x mult * (multiplier / 2)
+            if ((damageInstance.attackerElement == ElementType.Dark 
+                || damageInstance.attackerElement == ElementType.Light) 
+                && (damageInstance.defenderElement == ElementType.Fire 
+                || damageInstance.defenderElement == ElementType.Wind 
+                || damageInstance.defenderElement == ElementType.Water))
+            {
+                damage *= 1f * multiplier;
+            }
+            
+            if (damageInstance.attackerElement == damageInstance.defenderElement)
+            {
+                damage *= 1f * multiplier;
             }
             // Attacker has element but defender does not
         } else if (damageInstance.attackerElement != ElementType.None && damageInstance.defenderElement == ElementType.None)
         {
-            damage *= 1.5f;
+            damage *= 1.5f * multiplier;
         }
         damage -= damageInstance.defenderStats.GetStat(StatDatabase.Instance.Defense);
         if (damage < 1) damage = 1; // minimum of 1 damage
@@ -108,6 +123,10 @@ public static class DamageCalculator
 public class Combat : MonoBehaviour
 {
     public event Action<EncounterOutcome> OnEncounterFinished;
+    public event Action<Enemy> OnEnemyDefeated;
+    public event Action OnCombatStarted;
+    public event Action OnCombatEnded;
+
     public static Combat Instance { get; private set; }
     private void Awake()
     {
@@ -120,6 +139,7 @@ public class Combat : MonoBehaviour
     }
     [SerializeField] private List<Enemy> currentEnemies = new List<Enemy>();
     [SerializeField] private Player player;
+    [SerializeField] private PlayerAttack playerAttack;
     [SerializeField] private EnemyEncounter currentEnemyEncounter;
     public void SetCurrentEnemyEncounter(EnemyEncounter enemyEncounter)
     {
@@ -169,7 +189,8 @@ public class Combat : MonoBehaviour
             {
                 yield break;
             }
-            player.Attack(currentEnemies[UnityEngine.Random.Range(0, currentEnemies.Count)]); // Attack random enemy from the list
+            //player.Attack(currentEnemies[UnityEngine.Random.Range(0, currentEnemies.Count)]); // Attack random enemy from the list
+            playerAttack.Attack(currentEnemies[UnityEngine.Random.Range(0, currentEnemies.Count)]);
             yield return new WaitForSeconds(attackInterval);
         }
     }
@@ -191,6 +212,7 @@ public class Combat : MonoBehaviour
     }
     public void EnemyDefeated(Enemy enemy)
     {
+        OnEnemyDefeated?.Invoke(enemy);
         currentEnemies = currentEnemies.Where(e => e != enemy).ToList();
         if (currentEnemies.Count == 0 && currentEnemyEncounter != null)
         {

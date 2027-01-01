@@ -2,19 +2,29 @@ using UnityEngine;
 
 public class Player : MonoBehaviour
 {
-    public EquipmentManager EquipmentManager { get; private set; }
+    void OnEnable()
+    {
+        EquipmentManager.OnEquipmentChanged += UpdateStats;
+        EquipmentManager.OnEquipmentChanged += SetPlayerElementFromEquipment;
+    }
+    void OnDisable()
+    {
+        EquipmentManager.OnEquipmentChanged -= UpdateStats;
+        EquipmentManager.OnEquipmentChanged -= SetPlayerElementFromEquipment;
+    }
     [SerializeField] private StatCollection startingStats;
-    public StatCollection Stats { get; private set; }
+    public StatCollection Stats;
     public ElementType Element; // used for determining player's element type in combat
+    public PlayerAttack playerAttack;
     // Expedition stats
     [SerializeField] private StatCollection expeditionStats;
     [SerializeField] private float currentHealth;
 
     void Start()
     {
-        EquipmentManager = GetComponent<EquipmentManager>();
+        playerAttack = GetComponent<PlayerAttack>();
         Stats = new StatCollection();
-        Stats.CopyFrom(startingStats);
+        //Stats.CopyFrom(startingStats);
     }
     public float GetAttackInterval()
     {
@@ -28,20 +38,30 @@ public class Player : MonoBehaviour
     {
         ClearStats();
         // Implementation for updating player stats goes here
-        if (EquipmentManager != null)
-        {
-            StatCollection eStats = EquipmentManager.GetTotalStats();
-            Stats.Add(eStats);
-        }
+
+        StatCollection eStats = EquipmentManager.GetTotalStats();
+        Stats.Add(eStats);
+    
     }
     public void SetExpeditionStats()
     {
         expeditionStats = new StatCollection();
+        UpdateStats();
         expeditionStats.CopyFrom(Stats);
         currentHealth = expeditionStats.GetStat("Health");
     }
     public void TakeDamage(float damage)
     {
+        // if weapon is ranged, increase damage taken by 50%
+        if (EquipmentManager.EquippedWeapon != null && EquipmentManager.EquippedWeapon.Type == WeaponType.Ranged)
+        {
+            damage *= 1.5f;
+        }
+        // if weapon is magic, increase damage taken by 25%
+        if (EquipmentManager.EquippedWeapon != null && EquipmentManager.EquippedWeapon.Type == WeaponType.Magic)
+        {
+            damage *= 1.25f;
+        }
         currentHealth -= damage;
         Debug.Log("Player took damage: " + damage + ", current health: " + currentHealth);
         if (currentHealth < 0)
@@ -65,16 +85,9 @@ public class Player : MonoBehaviour
         Expedition.Instance.EndExpedition();
         Debug.Log("Player has died.");
     }
-    public void Attack(Enemy enemy)
+    private void SetPlayerElementFromEquipment()
     {
-        DamageInstance damageInstance = new DamageInstance(
-            Element, 
-            enemy.EnemyData.Element, 
-            Stats, 
-            enemy.Stats
-        );
-        float damage = DamageCalculator.CalculateDamage(damageInstance);
-        enemy.TakeDamage(damage);
+        Element = GetPlayerElement();
     }
     public void SetElement(ElementType element)
     {
@@ -83,5 +96,9 @@ public class Player : MonoBehaviour
     public bool IsAlive()
     {
         return currentHealth > 0;
+    }
+    public ElementType GetPlayerElement()
+    {
+        return EquipmentManager.GetPlayerElement();
     }
 }

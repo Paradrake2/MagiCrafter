@@ -15,11 +15,11 @@ MonoBehaviour:
   baseStats:
     stats:
     - stat: {fileID: 11400000, guid: 65340cb10cbbe5a418f64ffe01433be6, type: 2}
-      value: 1
+      value: 10
     - stat: {fileID: 11400000, guid: db20440dc8c3f27419c8a6bc3f610e0a, type: 2}
-      value: 1
+      value: 0
     - stat: {fileID: 11400000, guid: c7b73e8cf4af4454a80d8bf44dd72aee, type: 2}
-      value: 20
+      value: 10000
   attackSpeed: 1
   floorMultiplier: 1
-  Element: 5
+  Element: 3
