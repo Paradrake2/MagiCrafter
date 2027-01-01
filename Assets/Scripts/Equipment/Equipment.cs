@@ -1,5 +1,6 @@
 using UnityEngine;
 
+[System.Serializable]
 public enum EquipmentType
 {
     Helmet,
@@ -8,6 +9,24 @@ public enum EquipmentType
     Gloves,
     Boots,
     Weapon
+}
+[System.Serializable]
+public enum EquipmentRarity
+{
+    Common,
+    Uncommon,
+    Rare,
+    Epic,
+    Legendary
+}
+// this holds the stuff like level, max enchantment size, etc that are used when generating equipment and other related tasks
+[System.Serializable]
+public class EquipmentData
+{
+    public int level;
+    public EquipmentRarity rarity;
+    public int maxEnchantmentSize;
+
 }
 
 [System.Serializable]
@@ -33,6 +52,10 @@ public class Equipment : ScriptableObject
     public void SetEquipmentType(EquipmentType type)
     {
         equipmentType = type;
+    }
+    public void SetElement(ElementType elementType)
+    {
+        element = elementType;
     }
     public Equipment(EquipmentType type, StatCollection collection, Enchantment ench = null, ElementType elementType = ElementType.None)
     {

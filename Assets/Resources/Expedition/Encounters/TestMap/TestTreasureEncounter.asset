@@ -9,7 +9,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 330df8e82d169aa4cb5406e528e2225b, type: 3}
-  m_Name: DarkDamage
-  m_EditorClassIdentifier: Assembly-CSharp::Stat
-  statName: DarkDamage
+  m_Script: {fileID: 11500000, guid: 177f0e522b14c3543acc2ba53a9ed28c, type: 3}
+  m_Name: TestTreasureEncounter
+  m_EditorClassIdentifier: Assembly-CSharp::TreasureEncounter
+  encounterType: 0
+  treasureRarityChances: []
+  treasureTypeChances: []

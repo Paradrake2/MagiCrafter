@@ -114,4 +114,8 @@ public class StatCollection
     {
         SetStat(stat, GetStat(stat) + value);
     }
+    public bool HasStat(Stat stat)
+    {
+        return stats.Exists(entry => entry != null && entry.Stat == stat);
+    }
 }

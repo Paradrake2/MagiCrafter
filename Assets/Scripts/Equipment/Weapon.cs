@@ -24,14 +24,19 @@ public class Weapon : Equipment
         dmgMultiplier = DetermineMultiplier(type);
 
     }
-    private float DetermineMultiplier(WeaponType type)
+    public float DetermineMultiplier(WeaponType type)
     {
+        Debug.Log("Determining multiplier for weapon type: " + type);
         float multiplier = dmgMultiplier;
         if (type == WeaponType.Magic)
         {
-            multiplier *= 1.5f;
+            multiplier = 1.5f;
         }
         return multiplier;
+    }
+    public void SetMultiplier(float multiplier)
+    {
+        dmgMultiplier = multiplier;
     }
     public float DmgMultiplier => dmgMultiplier;
 }

@@ -10,6 +10,8 @@ public class MapEncounter
     public float encounterWeight;
 }
 
+
+
 [CreateAssetMenu(fileName = "Map", menuName = "Map")]
 public class Map : ScriptableObject
 {

@@ -11,13 +11,21 @@ public class ItemAmount
 public class Inventory : MonoBehaviour
 {
     public static Inventory instance { get; private set; }
+    public event Action<ItemAmount> OnItemAdded;
+    public event Action<ItemAmount> OnItemRemoved;
+    public event Action<Equipment> OnEquipmentAdded;
+    public event Action<Equipment> OnEquipmentRemoved;
     public List<ItemAmount> items;
-
+    public List<Equipment> equipment;
     private void Awake()
     {
         if (items == null)
         {
             items = new List<ItemAmount>();
+        }
+        if (equipment == null)
+        {
+            equipment = new List<Equipment>();
         }
         // singleton
         if (instance == null)
@@ -36,10 +44,13 @@ public class Inventory : MonoBehaviour
         if (existingItem != null)
         {
             existingItem.amount += amount;
+            OnItemAdded?.Invoke(existingItem);
         }
         else
         {
-            items.Add(new ItemAmount { item = item, amount = amount });
+            ItemAmount newItem = new ItemAmount { item = item, amount = amount };
+            items.Add(newItem);
+            OnItemAdded?.Invoke(newItem);
         }
     }
     public void RemoveItem(Item item, int amount)
@@ -48,6 +59,7 @@ public class Inventory : MonoBehaviour
         if (existingItem != null)
         {
             existingItem.amount -= amount;
+            OnItemRemoved?.Invoke(existingItem);
             if (existingItem.amount <= 0)
             {
                 items.Remove(existingItem);
@@ -62,5 +74,22 @@ public class Inventory : MonoBehaviour
     public bool HasItem(Item item)
     {
         return GetItemAmount(item) > 0;
+    }
+    public void AddEquipment(Equipment newEquipment)
+    {
+        if (equipment == null)
+        {
+            equipment = new List<Equipment>();
+        }
+        equipment.Add(newEquipment);
+        OnEquipmentAdded?.Invoke(newEquipment);
+    }
+    public void RemoveEquipment(Equipment existingEquipment)
+    {
+        if (equipment != null && equipment.Contains(existingEquipment))
+        {
+            equipment.Remove(existingEquipment);
+            OnEquipmentRemoved?.Invoke(existingEquipment);
+        }
     }
 }

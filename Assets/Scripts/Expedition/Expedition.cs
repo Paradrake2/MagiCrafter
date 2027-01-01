@@ -17,6 +17,7 @@ public class Expedition : MonoBehaviour
         }
     }
     #endregion
+    // TODO : Make it so max floors reached are saved and player can continue from any reached floor
 
     public Map currentMap;
     public Encounter currentEncounter;

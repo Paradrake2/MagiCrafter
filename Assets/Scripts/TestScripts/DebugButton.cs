@@ -20,4 +20,16 @@ public class DebugButton : MonoBehaviour
             EquipmentManager.Equip(EquipmentToEquip);
         }
     }
+    public void GenerateEquipment()
+    {
+        Equipment equipment = EquipmentGenerator.GenerateEquipmentFromEncounter(10, TreasureRarity.Legendary);
+        Inventory.instance.AddEquipment(equipment);
+        Debug.Log("Generated equipment: " + equipment.name);
+    }
+    public void GenerateEquipmentFromType()
+    {
+        Equipment equipment = EquipmentGenerator.GenerateEquipmentFromType(10, EquipmentType.Weapon, TreasureRarity.Legendary);
+        Inventory.instance.AddEquipment(equipment);
+        Debug.Log("Generated equipment: " + equipment.name);
+    }
 }
